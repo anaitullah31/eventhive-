@@ -137,8 +137,89 @@ const getUserBookings = async (req: Request, res: Response) => {
   }
 };
 
+const cancelBooking = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const user = req.user;
+
+    // Check authentication
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+    }
+
+    const bookingId = Number(id);
+
+    // Validate booking ID
+    if (
+      typeof id !== "string" ||
+      !/^\d+$/.test(id) ||
+      !Number.isInteger(bookingId) ||
+      bookingId <= 0 ||
+      bookingId > 2147483647
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid booking id",
+      });
+    }
+
+    // Cancel booking
+    const result = await bookingService.cancelBookingIntoDB(bookingId, user.id);
+
+    res.status(200).json({
+      success: true,
+      message: "Booking cancelled successfully",
+      data: result,
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      // Booking not found
+      if (error.message === "Booking not found") {
+        return res.status(404).json({
+          success: false,
+          message: error.message,
+        });
+      }
+
+      // Booking belongs to another user
+      if (error.message === "Forbidden") {
+        return res.status(403).json({
+          success: false,
+          message: "You are not authorized to cancel this booking",
+        });
+      }
+
+      // Booking already cancelled
+      if (error.message === "Booking already cancelled") {
+        return res.status(409).json({
+          success: false,
+          message: error.message,
+        });
+      }
+
+      // Event already passed
+      if (error.message === "Event has already passed") {
+        return res.status(400).json({
+          success: false,
+          message: error.message,
+        });
+      }
+    }
+
+    console.error(error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to cancel booking",
+    });
+  }
+};
+
 export const bookingController = {
   createBooking,
   getUserBookings,
-  
+  cancelBooking,
 };
