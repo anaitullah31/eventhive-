@@ -4,8 +4,6 @@ import express, {
   type Response,
 } from "express";
 
-import config from "./config/env";
-import { pool } from "./config/db";
 import { authRoute } from "./modules/auth/auth.route";
 import cors from "cors";
 import { eventRoute } from "./modules/events/event.route";
@@ -14,7 +12,7 @@ import { bookingRoute } from "./modules/booking/booking.route";
 const app: Application = express();
 app.use(
   cors({
-    origin: "http://localhost:3000/",
+    origin: "http://localhost:5000/",
   }),
 );
 app.use(express.json());
