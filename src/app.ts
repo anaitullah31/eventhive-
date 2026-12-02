@@ -9,6 +9,7 @@ import { pool } from "./config/db";
 import { authRoute } from "./modules/auth/auth.route";
 import cors from "cors";
 import { eventRoute } from "./modules/events/event.route";
+import { bookingRoute } from "./modules/booking/booking.route";
 
 const app: Application = express();
 app.use(
@@ -24,5 +25,6 @@ app.get("/", (req: Request, res: Response) => {
 
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/events", eventRoute);
+app.use("/api/v1/bookings", bookingRoute);
 
 export default app;
