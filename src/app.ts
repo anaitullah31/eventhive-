@@ -18,7 +18,7 @@ app.use(
 app.use(express.json());
 
 app.get("/", (req: Request, res: Response) => {
-  res.send("Hello World!");
+  res.send("Welcome to EventHive API! The server is running successfully!");
 });
 
 app.use("/api/v1/auth", authRoute);
