@@ -127,7 +127,54 @@ const getAllEvents = async (req: Request, res: Response) => {
   }
 };
 
+const getSingleEvent = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+
+    const eventId = Number(id);
+
+    // Validate event ID
+    if (
+      typeof id !== "string" ||
+      !/^\d+$/.test(id) ||
+      !Number.isInteger(eventId) ||
+      eventId <= 0 ||
+      eventId > 2147483647
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid event id",
+      });
+    }
+
+    // Get event from database
+    const result = await eventService.getSingleEventFromDB(eventId);
+
+    // Check if event exists
+    if (!result) {
+      return res.status(404).json({
+        success: false,
+        message: "Event not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Event retrieved successfully",
+      data: result,
+    });
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to retrieve event",
+    });
+  }
+};
+
 export const eventController = {
   createEvent,
   getAllEvents,
+  getSingleEvent,
 };

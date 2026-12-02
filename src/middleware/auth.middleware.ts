@@ -9,7 +9,6 @@ const auth = (...requiredRoles: UserRole[]) => {
   return (req: Request, res: Response, next: NextFunction) => {
     const authorization = req.headers.authorization;
 
-    // Check if authorization header exists
     if (!authorization) {
       return res.status(401).json({
         success: false,
@@ -17,7 +16,6 @@ const auth = (...requiredRoles: UserRole[]) => {
       });
     }
 
-    // Support both Bearer token and raw token
     const token = authorization.replace(/^Bearer\s+/i, "").trim();
 
     try {
