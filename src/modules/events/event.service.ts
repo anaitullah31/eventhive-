@@ -93,7 +93,6 @@ const updateEventIntoDB = async (
   try {
     await client.query("BEGIN");
 
-    // Step 1: Check if event exists and lock the row
     const eventResult = await client.query(
       `
             SELECT * FROM events
@@ -109,12 +108,10 @@ const updateEventIntoDB = async (
 
     const event = eventResult.rows[0];
 
-    // Step 2: Check event ownership
     if (event.organizer_id !== organizerId) {
       throw new Error("Forbidden");
     }
 
-    // Step 3: Prepare dynamic update fields
     const updateFields: string[] = [];
     const values: (string | number)[] = [];
 
@@ -128,7 +125,6 @@ const updateEventIntoDB = async (
       "price",
     ] as const;
 
-    // Step 4: Add only provided fields
     for (const field of allowedFields) {
       const value = payload[field];
 
@@ -143,7 +139,6 @@ const updateEventIntoDB = async (
       throw new Error("No fields provided for update");
     }
 
-    // Step 5: Recalculate available seats
     if (payload.total_seats !== undefined) {
       const bookingResult = await client.query(
         `
@@ -168,13 +163,10 @@ const updateEventIntoDB = async (
       updateFields.push(`available_seats = $${values.length}`);
     }
 
-    // Step 6: Refresh updated_at
     updateFields.push("updated_at = CURRENT_TIMESTAMP");
 
-    // Step 7: Add event ID
     values.push(eventId);
 
-    // Step 8: Execute dynamic UPDATE query
     const result = await client.query(
       `
             UPDATE events
@@ -206,7 +198,6 @@ const deleteEventFromDB = async (
   try {
     await client.query("BEGIN");
 
-    // Step 1: Check if event exists and lock the row
     const eventResult = await client.query(
       `
             SELECT * FROM events
@@ -222,12 +213,10 @@ const deleteEventFromDB = async (
 
     const event = eventResult.rows[0];
 
-    // Step 2: Check role and ownership
     if (role !== "organizer" || event.organizer_id !== organizerId) {
       throw new Error("Forbidden");
     }
 
-    // Step 3: Check for confirmed bookings
     const bookingResult = await client.query(
       `
             SELECT id FROM bookings
@@ -242,7 +231,6 @@ const deleteEventFromDB = async (
       throw new Error("Cannot delete event with confirmed bookings");
     }
 
-    // Step 4: Delete event
     await client.query(
       `
             DELETE FROM events

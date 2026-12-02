@@ -102,7 +102,6 @@ const getAllEvents = async (req: Request, res: Response) => {
   try {
     const { search } = req.query;
 
-    // Validate search query
     if (search !== undefined && typeof search !== "string") {
       return res.status(400).json({
         success: false,
@@ -133,7 +132,6 @@ const getSingleEvent = async (req: Request, res: Response) => {
 
     const eventId = Number(id);
 
-    // Validate event ID
     if (
       typeof id !== "string" ||
       !/^\d+$/.test(id) ||
@@ -147,10 +145,8 @@ const getSingleEvent = async (req: Request, res: Response) => {
       });
     }
 
-    // Get event from database
     const result = await eventService.getSingleEventFromDB(eventId);
 
-    // Check if event exists
     if (!result) {
       return res.status(404).json({
         success: false,
@@ -178,7 +174,6 @@ const updateEvent = async (req: Request, res: Response) => {
     const { id } = req.params;
     const organizerId = req.user?.id;
 
-    // Check authentication
     if (!organizerId) {
       return res.status(401).json({
         success: false,
@@ -186,7 +181,6 @@ const updateEvent = async (req: Request, res: Response) => {
       });
     }
 
-    // Validate event ID
     const eventId = Number(id);
 
     if (
@@ -202,7 +196,6 @@ const updateEvent = async (req: Request, res: Response) => {
       });
     }
 
-    // Validate request body
     if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
       return res.status(400).json({
         success: false,
@@ -213,7 +206,6 @@ const updateEvent = async (req: Request, res: Response) => {
     const { title, description, category, date, location, total_seats, price } =
       req.body;
 
-    // Check if at least one updatable field exists
     if (
       title === undefined &&
       description === undefined &&
@@ -229,7 +221,6 @@ const updateEvent = async (req: Request, res: Response) => {
       });
     }
 
-    // Validate title
     if (
       title !== undefined &&
       (typeof title !== "string" || !title.trim() || title.length > 255)
@@ -240,7 +231,6 @@ const updateEvent = async (req: Request, res: Response) => {
       });
     }
 
-    // Validate description
     if (
       description !== undefined &&
       (typeof description !== "string" || !description.trim())
@@ -251,7 +241,6 @@ const updateEvent = async (req: Request, res: Response) => {
       });
     }
 
-    // Validate category
     if (
       category !== undefined &&
       (typeof category !== "string" ||
@@ -264,7 +253,6 @@ const updateEvent = async (req: Request, res: Response) => {
       });
     }
 
-    // Validate date
     if (
       date !== undefined &&
       (typeof date !== "string" || Number.isNaN(Date.parse(date)))
@@ -275,7 +263,6 @@ const updateEvent = async (req: Request, res: Response) => {
       });
     }
 
-    // Validate location
     if (
       location !== undefined &&
       (typeof location !== "string" || !location.trim())
@@ -286,7 +273,6 @@ const updateEvent = async (req: Request, res: Response) => {
       });
     }
 
-    // Validate total seats
     if (
       total_seats !== undefined &&
       (!Number.isInteger(total_seats) ||
@@ -299,7 +285,6 @@ const updateEvent = async (req: Request, res: Response) => {
       });
     }
 
-    // Validate price
     if (
       price !== undefined &&
       (typeof price !== "number" ||
@@ -313,7 +298,6 @@ const updateEvent = async (req: Request, res: Response) => {
       });
     }
 
-    // Update event
     const result = await eventService.updateEventIntoDB(eventId, organizerId, {
       title,
       description,
@@ -371,7 +355,6 @@ const deleteEvent = async (req: Request, res: Response) => {
     const { id } = req.params;
     const user = req.user;
 
-    // Check authentication
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -381,7 +364,6 @@ const deleteEvent = async (req: Request, res: Response) => {
 
     const eventId = Number(id);
 
-    // Validate event ID
     if (
       typeof id !== "string" ||
       !/^\d+$/.test(id) ||
@@ -395,7 +377,6 @@ const deleteEvent = async (req: Request, res: Response) => {
       });
     }
 
-    // Delete event
     const result = await eventService.deleteEventFromDB(
       eventId,
       user.id,
@@ -409,7 +390,6 @@ const deleteEvent = async (req: Request, res: Response) => {
     });
   } catch (error) {
     if (error instanceof Error) {
-      // Event not found
       if (error.message === "Event not found") {
         return res.status(404).json({
           success: false,
@@ -417,7 +397,6 @@ const deleteEvent = async (req: Request, res: Response) => {
         });
       }
 
-      // Invalid role or ownership
       if (error.message === "Forbidden") {
         return res.status(403).json({
           success: false,
@@ -425,7 +404,6 @@ const deleteEvent = async (req: Request, res: Response) => {
         });
       }
 
-      // Confirmed bookings exist
       if (error.message === "Cannot delete event with confirmed bookings") {
         return res.status(400).json({
           success: false,

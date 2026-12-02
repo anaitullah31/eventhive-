@@ -12,7 +12,6 @@ const createBookingIntoDB = async (
   try {
     await client.query("BEGIN");
 
-    // Step 1: Find the event and lock the row
     const eventResult = await client.query(
       `
             SELECT * FROM events
@@ -28,22 +27,18 @@ const createBookingIntoDB = async (
 
     const event = eventResult.rows[0];
 
-    // Step 2: Prevent organizers from booking own events
     if (event.organizer_id === attendeeId) {
       throw new Error("Organizers cannot book their own events");
     }
 
-    // Step 3: Check if the event has already passed
     if (new Date(event.date).getTime() <= Date.now()) {
       throw new Error("Event has already passed");
     }
 
-    // Step 4: Check available seats
     if (event.available_seats < tickets_booked) {
       throw new Error("Insufficient available seats");
     }
 
-    // Step 5: Decrement available seats
     await client.query(
       `
             UPDATE events
@@ -55,7 +50,6 @@ const createBookingIntoDB = async (
       [tickets_booked, event_id],
     );
 
-    // Step 6: Calculate total price and create booking
     const bookingResult = await client.query(
       `
             INSERT INTO bookings (
@@ -78,7 +72,6 @@ const createBookingIntoDB = async (
       [attendeeId, tickets_booked, event_id],
     );
 
-    // Step 7: Save all changes
     await client.query("COMMIT");
 
     return bookingResult.rows[0];
@@ -123,7 +116,6 @@ const cancelBookingIntoDB = async (bookingId: number, userId: number) => {
   try {
     await client.query("BEGIN");
 
-    // Step 1: Find the booking
     const bookingResult = await client.query(
       `
             SELECT * FROM bookings
@@ -138,12 +130,10 @@ const cancelBookingIntoDB = async (bookingId: number, userId: number) => {
 
     const initialBooking = bookingResult.rows[0];
 
-    // Step 2: Check booking ownership
     if (initialBooking.attendee_id !== userId) {
       throw new Error("Forbidden");
     }
 
-    // Step 3: Find and lock the event
     const eventResult = await client.query(
       `
             SELECT * FROM events
@@ -159,7 +149,6 @@ const cancelBookingIntoDB = async (bookingId: number, userId: number) => {
 
     const event = eventResult.rows[0];
 
-    // Step 4: Lock and retrieve the latest booking
     const lockedBookingResult = await client.query(
       `
             SELECT * FROM bookings
@@ -175,17 +164,14 @@ const cancelBookingIntoDB = async (bookingId: number, userId: number) => {
 
     const booking = lockedBookingResult.rows[0];
 
-    // Step 5: Check if already cancelled
     if (booking.status === "cancelled") {
       throw new Error("Booking already cancelled");
     }
 
-    // Step 6: Check if the event has already started
     if (new Date(event.date).getTime() <= Date.now()) {
       throw new Error("Event has already passed");
     }
 
-    // Step 7: Update booking status
     const updatedBookingResult = await client.query(
       `
             UPDATE bookings
@@ -198,7 +184,6 @@ const cancelBookingIntoDB = async (bookingId: number, userId: number) => {
       [bookingId],
     );
 
-    // Step 8: Restore available seats
     await client.query(
       `
             UPDATE events
@@ -210,7 +195,6 @@ const cancelBookingIntoDB = async (bookingId: number, userId: number) => {
       [booking.tickets_booked, booking.event_id],
     );
 
-    // Step 9: Save all changes
     await client.query("COMMIT");
 
     return updatedBookingResult.rows[0];

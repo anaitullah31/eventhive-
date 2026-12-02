@@ -5,7 +5,6 @@ const createBooking = async (req: Request, res: Response) => {
   try {
     const user = req.user;
 
-    // Check authentication
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -15,7 +14,6 @@ const createBooking = async (req: Request, res: Response) => {
 
     const { event_id, tickets_booked } = req.body || {};
 
-    // Validate event ID
     if (
       typeof event_id !== "number" ||
       !Number.isInteger(event_id) ||
@@ -28,7 +26,6 @@ const createBooking = async (req: Request, res: Response) => {
       });
     }
 
-    // Validate tickets booked
     if (
       typeof tickets_booked !== "number" ||
       !Number.isInteger(tickets_booked) ||
@@ -41,7 +38,6 @@ const createBooking = async (req: Request, res: Response) => {
       });
     }
 
-    // Create booking
     const result = await bookingService.createBookingIntoDB(
       {
         event_id,
@@ -57,7 +53,7 @@ const createBooking = async (req: Request, res: Response) => {
     });
   } catch (error) {
     if (error instanceof Error) {
-      // Event not found
+
       if (error.message === "Event not found") {
         return res.status(404).json({
           success: false,
@@ -65,7 +61,7 @@ const createBooking = async (req: Request, res: Response) => {
         });
       }
 
-      // Organizer booking own event
+
       if (error.message === "Organizers cannot book their own events") {
         return res.status(403).json({
           success: false,
@@ -73,7 +69,6 @@ const createBooking = async (req: Request, res: Response) => {
         });
       }
 
-      // Business rule validation
       if (
         error.message === "Event has already passed" ||
         error.message === "Insufficient available seats"
@@ -85,7 +80,6 @@ const createBooking = async (req: Request, res: Response) => {
       }
     }
 
-    // PostgreSQL numeric overflow
     if (
       typeof error === "object" &&
       error !== null &&
@@ -111,7 +105,6 @@ const getUserBookings = async (req: Request, res: Response) => {
   try {
     const user = req.user;
 
-    // Check authentication
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -119,7 +112,6 @@ const getUserBookings = async (req: Request, res: Response) => {
       });
     }
 
-    // Get bookings of the authenticated user
     const result = await bookingService.getUserBookingsFromDB(user.id);
 
     res.status(200).json({
@@ -142,7 +134,6 @@ const cancelBooking = async (req: Request, res: Response) => {
     const { id } = req.params;
     const user = req.user;
 
-    // Check authentication
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -152,7 +143,6 @@ const cancelBooking = async (req: Request, res: Response) => {
 
     const bookingId = Number(id);
 
-    // Validate booking ID
     if (
       typeof id !== "string" ||
       !/^\d+$/.test(id) ||
@@ -166,7 +156,6 @@ const cancelBooking = async (req: Request, res: Response) => {
       });
     }
 
-    // Cancel booking
     const result = await bookingService.cancelBookingIntoDB(bookingId, user.id);
 
     res.status(200).json({
@@ -176,7 +165,6 @@ const cancelBooking = async (req: Request, res: Response) => {
     });
   } catch (error) {
     if (error instanceof Error) {
-      // Booking not found
       if (error.message === "Booking not found") {
         return res.status(404).json({
           success: false,
@@ -184,7 +172,6 @@ const cancelBooking = async (req: Request, res: Response) => {
         });
       }
 
-      // Booking belongs to another user
       if (error.message === "Forbidden") {
         return res.status(403).json({
           success: false,
@@ -192,7 +179,6 @@ const cancelBooking = async (req: Request, res: Response) => {
         });
       }
 
-      // Booking already cancelled
       if (error.message === "Booking already cancelled") {
         return res.status(409).json({
           success: false,
@@ -200,7 +186,6 @@ const cancelBooking = async (req: Request, res: Response) => {
         });
       }
 
-      // Event already passed
       if (error.message === "Event has already passed") {
         return res.status(400).json({
           success: false,

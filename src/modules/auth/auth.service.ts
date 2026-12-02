@@ -11,7 +11,6 @@ const registerUserIntoDB = async (payload: IRegisterUser) => {
         role = "attendee"
     } = payload;
 
-    // Check if email already exists
     const existingUser = await pool.query(`
         SELECT id FROM users WHERE email = $1
     `, [email]);
@@ -20,10 +19,8 @@ const registerUserIntoDB = async (payload: IRegisterUser) => {
         throw new Error("Email already exists");
     }
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Insert user into database
     const result = await pool.query(`
         INSERT INTO users (
             name, email, password, role

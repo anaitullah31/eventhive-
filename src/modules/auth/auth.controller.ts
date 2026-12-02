@@ -10,7 +10,6 @@ const registerUser = async (req: Request, res: Response) => {
             role = "attendee"
         } = req.body ?? {};
 
-        // Validate required fields
         if (
             typeof name !== "string" ||
             typeof email !== "string" ||
@@ -25,7 +24,6 @@ const registerUser = async (req: Request, res: Response) => {
             });
         }
 
-        // Validate password
         if (password.length < 6) {
             return res.status(400).json({
                 success: false,
@@ -33,7 +31,6 @@ const registerUser = async (req: Request, res: Response) => {
             });
         }
 
-        // Validate role
         if (!["attendee", "organizer"].includes(role)) {
             return res.status(400).json({
                 success: false,
@@ -41,7 +38,6 @@ const registerUser = async (req: Request, res: Response) => {
             });
         }
 
-        // Create user
         const result = await authService.registerUserIntoDB({
             name,
             email,
@@ -57,7 +53,6 @@ const registerUser = async (req: Request, res: Response) => {
 
     } catch (error) {
 
-        // Handle duplicate email
         if (
             (error instanceof Error &&
                 error.message === "Email already exists") ||
